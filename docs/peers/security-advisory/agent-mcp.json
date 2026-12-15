@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "security_advisory",
+  "front_man": "security_advisory_front",
+  "available": false,
+  "reason": "Static peer network bundle designed for browser-local loading by caller sites."
+}

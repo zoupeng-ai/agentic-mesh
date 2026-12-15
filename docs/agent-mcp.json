@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "release_coordinator",
+  "front_man": "release_coordinator_front",
+  "available": false,
+  "reason": "This is a static browser bundle; local site actions and peer agent networks execute directly in the visitor's browser."
+}

@@ -1,0 +1,82 @@
+{
+  "brand": "AgenticMesh Release Readiness Assistant",
+  "networks": [
+    {
+      "name": "release_coordinator",
+      "front_man": "release_coordinator_front",
+      "hocon": "./release_coordinator.network.json",
+      "description": "Audits software release bundles by coordinating local dependency inspection with peer License Auditor and Security Advisory agentic websites directly in your browser.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "supply-chain",
+        "release-readiness"
+      ],
+      "sample_queries": [
+        "Run a full release readiness audit on the current release bundle, checking licenses and security advisories.",
+        "Check whether any dependencies introduce copyleft license risks via the License Auditor peer.",
+        "Triage critical CVEs and supply-chain risks via the Security Advisory peer.",
+        "Approve and record the release readiness decision once all checks pass."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://zoupeng-ai.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Contacts only declared peer agent sites in allowed_peers after explicit visitor consent. Private context (sly_data) is deny-by-default."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "release_coordinator",
+    "front_man": "release_coordinator_front",
+    "available": false,
+    "reason": "This is a static browser bundle; local site actions and peer agent networks execute directly in the visitor's browser."
+  },
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "release_coordinator",
+        "front_man": "release_coordinator_front",
+        "aliases": [
+          "release_coordinator",
+          "release_coordinator_front"
+        ],
+        "url": "release_coordinator"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./js/site-actions.mjs",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_release_bundle",
+      "analyze_dependencies",
+      "record_release_decision"
+    ]
+  }
+}

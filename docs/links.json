@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "networks": {
+    "release_coordinator": {
+      "license_auditor": "https://zoupeng-ai.github.io/agentic-mesh/peers/license-auditor/license_auditor",
+      "security_advisory": "https://zoupeng-ai.github.io/agentic-mesh/peers/security-advisory/security_advisory"
+    }
+  }
+}

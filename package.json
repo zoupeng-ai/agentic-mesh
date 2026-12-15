@@ -1,0 +1,39 @@
+{
+  "name": "agentic-mesh",
+  "version": "1.0.0",
+  "description": "Open Agentic Web (MVP Profile 0.3) interconnected multi-agent release readiness network, browser-native BYOK runtime, and spec compliance validator & topology inspector.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://zoupeng-ai.github.io/agentic-mesh/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zoupeng-ai/agentic-mesh.git"
+  },
+  "keywords": [
+    "open-agentic-web",
+    "neuro-san",
+    "multi-agent",
+    "byok",
+    "mcp",
+    "validator",
+    "browser-runtime"
+  ],
+  "bin": {
+    "agentic-mesh": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/validator.mjs",
+    "./validator": "./src/validator.mjs",
+    "./runtime": "./src/runtime.mjs",
+    "./topology": "./src/topology.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate": "node src/cli.mjs validate docs/agent-manifest.json",
+    "validate:peers": "node src/cli.mjs validate docs/peers/license-auditor/agent-manifest.json && node src/cli.mjs validate docs/peers/security-advisory/agent-manifest.json",
+    "serve": "node src/serve.mjs"
+  }
+}

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>AgenticMesh — Open Agentic Web MVP 0.3 Network, Runtime &amp; Spec Validator</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <img src="./favicon.svg" alt="AgenticMesh Logo" class="brand-logo">
+      <div>
+        <h1 class="brand-title">AgenticMesh</h1>
+        <div class="brand-sub">Interconnected Open Agentic Web Release Readiness Network · Browser Runtime · Spec Validator</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <span class="pill spec">Worldwide Agentic Web · MVP Profile 0.3</span>
+      <span class="pill router" id="active-router-pill"><span class="dot"></span> Router: Offline Simulation (Zero Key)</span>
+      <button class="btn btn-sm" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Light Theme</button>
+    </div>
+  </header>
+
+  <div class="artifact-bar">
+    <div><strong>Published Open Agentic Web Artifacts:</strong></div>
+    <div class="artifact-links">
+      <a href="./agent-manifest.json" target="_blank" rel="noopener">agent-manifest.json</a>
+      <a href="./release_coordinator.network.json" target="_blank" rel="noopener">release_coordinator.network.json</a>
+      <a href="./links.json" target="_blank" rel="noopener">links.json</a>
+      <a href="./peers/license-auditor/agent-manifest.json" target="_blank" rel="noopener">peers/license-auditor</a>
+      <a href="./peers/security-advisory/agent-manifest.json" target="_blank" rel="noopener">peers/security-advisory</a>
+      <a href="./.well-known/nsdeploy.json" target="_blank" rel="noopener">.well-known/nsdeploy.json</a>
+      <a href="./.well-known/agent-card.json" target="_blank" rel="noopener">.well-known/agent-card.json</a>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="AgenticMesh Workspace Views">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="mesh">1. Live Multi-Agent Mesh</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="validator">2. Spec Validator Studio</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="topology">3. Topology &amp; Trust Inspector</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="interop">4. BYOK &amp; MVP §6 Self-Test</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LIVE MULTI-AGENT MESH -->
+    <section id="tab-mesh" class="tab-panel active" role="tabpanel">
+      <div class="grid-3">
+        <!-- Left: Release Bundle & Private Context -->
+        <div class="card">
+          <h2>Release Bundle Input <span class="badge badge-info">Local Site State</span></h2>
+          <p class="muted">Select a preset release bundle or paste any <code>package.json</code>. The front agent inspects it via local site actions, then delegates to peer Open Agentic Websites.</p>
+
+          <label class="field-label" for="preset-select">Active Release Scenario</label>
+          <select id="preset-select">
+            <option value="copyleft-cve">Edge Gateway SDK v1.9.0-rc.2 (GPL-3.0 + Critical CVEs)</option>
+            <option value="clean-mit">Open Telemetry Lite v2.4.0-rc.1 (Clean MIT Release)</option>
+            <option value="typosquat-alert">Agent CLI Toolkit v0.8.4-beta.1 (Typosquat + Unlicensed)</option>
+          </select>
+
+          <div id="bundle-meta" class="preview-box" style="margin-top:10px"></div>
+
+          <table class="mini-table" aria-label="Active Dependencies">
+            <thead>
+              <tr><th>Package</th><th>Version</th><th>SPDX</th></tr>
+            </thead>
+            <tbody id="deps-tbody"></tbody>
+          </table>
+
+          <details style="margin-top:12px">
+            <summary style="cursor:pointer;font-size:0.82rem;font-weight:600">Import custom package.json</summary>
+            <textarea id="custom-pkg-input" class="code-input" style="min-height:110px;margin-top:6px" placeholder='{"name":"my-app","version":"1.0.0","license":"MIT","dependencies":{"lodash":"4.17.20"}}'></textarea>
+            <button class="btn btn-sm" id="import-pkg-btn" type="button" style="margin-top:6px">Load Custom Bundle</button>
+          </details>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+          <h3>Private Context (<code>sly_data</code>)</h3>
+          <p class="muted">MVP §2.1 &amp; §5 deny-by-default test: only <code>release_id</code> is explicitly allowed downstream.</p>
+          <div class="sly-pill-list">
+            <span class="badge badge-pass">ALLOW: release_id</span>
+            <span class="badge badge-fail">STRIP: maintainer_token</span>
+            <span class="badge badge-fail">STRIP: org_billing_id</span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+          <h3>Recorded Decision Ledger</h3>
+          <div id="decision-ledger" class="muted">No release decisions recorded yet.</div>
+        </div>
+
+        <!-- Center: Interactive Multi-Agent Chat & Consent Gates -->
+        <div class="card">
+          <h2>Release Coordinator Front Agent <span class="badge badge-pass">Zero-Install Browser Runtime</span></h2>
+          <p class="muted">Delegates to sibling peer agent sites (<code>license_auditor</code> &amp; <code>security_advisory</code>) via <code>agent-manifest.json</code> after your explicit approval.</p>
+
+          <div class="sample-chips" id="sample-chips">
+            <button class="chip" type="button" data-prompt="Run a full release readiness audit on the current release bundle, checking licenses and security advisories.">Full Multi-Site Audit</button>
+            <button class="chip" type="button" data-prompt="Run a full release readiness audit and approve/record the final release decision.">Audit + Record Decision</button>
+            <button class="chip" type="button" data-prompt="Check whether any dependencies introduce copyleft license risks via the License Auditor peer.">License Peer Only</button>
+            <button class="chip" type="button" data-prompt="Triage critical CVEs and supply-chain typosquatting risks via the Security Advisory peer.">Security Peer + MCP</button>
+          </div>
+
+          <div class="chat-feed" id="chat-feed" aria-live="polite">
+            <div class="msg msg-agent">
+              <strong>AgenticMesh Ready (MVP Profile 0.3)</strong>
+              <br>Click <em>Full Multi-Site Audit</em> above — or type any question — to watch <code>release_coordinator_front</code> inspect local dependencies, ask for explicit consent before contacting peer Open Agentic Websites, enforce <code>sly_data</code> isolation, and run peer agents locally inside your browser!
+            </div>
+          </div>
+
+          <form class="chat-composer" id="chat-form">
+            <input type="text" id="chat-input" placeholder="Ask Release Coordinator (e.g. Run a full release readiness audit)..." autocomplete="off">
+            <button class="btn btn-primary" id="chat-send-btn" type="submit">Run</button>
+          </form>
+        </div>
+
+        <!-- Right: Observable Execution Trace & BYOK Isolation Proof -->
+        <div class="card">
+          <h2>Observable Execution Trace <span class="badge badge-info" id="trace-stats">0 steps</span></h2>
+          <p class="muted">Live audit trail (MVP §5 Observable Execution) with redacted private context and budget tracking.</p>
+          <div class="trace-list" id="trace-list">
+            <div class="muted">Run an audit to inspect agent hops, consent decisions, peer manifest loads, and sly_data filtering.</div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+          <h3>Network &amp; BYOK Key Audit <span class="badge badge-pass" id="audit-badge">0 leaks</span></h3>
+          <p class="muted">Proves every peer fetch omits credentials &amp; never transmits your BYOK API key.</p>
+          <div style="max-height:190px;overflow-y:auto">
+            <table class="mini-table">
+              <thead>
+                <tr><th>Target</th><th>Origin</th><th>Key Sent?</th></tr>
+              </thead>
+              <tbody id="network-audit-tbody">
+                <tr><td colspan="3" class="muted">No requests yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SPEC VALIDATOR STUDIO -->
+    <section id="tab-validator" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Open Agentic Web Spec Validator <span class="badge badge-info">MVP Profile 0.3</span></h2>
+          <p class="muted">Validate any <code>agent-manifest.json</code>, resolved Neuro SAN <code>.network.json</code>, and <code>links.json</code> — or enter a live HTTPS URL to inspect any hackathon project!</p>
+
+          <div class="btn-row" style="margin-bottom:10px">
+            <button class="btn btn-sm" type="button" data-fixture="root">Load: AgenticMesh Root</button>
+            <button class="btn btn-sm" type="button" data-fixture="license">Load: License Peer</button>
+            <button class="btn btn-sm" type="button" data-fixture="security">Load: Security Peer</button>
+            <button class="btn btn-sm btn-danger" type="button" data-fixture="broken">Load: Broken Fixture (6 Violations)</button>
+          </div>
+
+          <label class="field-label" for="remote-validate-url">Or validate a live HTTPS Open Agentic Web URL (CORS required)</label>
+          <div style="display:flex;gap:8px;margin-bottom:10px">
+            <input type="url" id="remote-validate-url" placeholder="https://zoupeng-ai.github.io/agentic-mesh/agent-manifest.json">
+            <button class="btn" id="validate-url-btn" type="button">Fetch &amp; Validate</button>
+          </div>
+
+          <label class="field-label" for="val-manifest">agent-manifest.json (optional if validating network alone)</label>
+          <textarea id="val-manifest" class="code-input" spellcheck="false"></textarea>
+
+          <label class="field-label" for="val-network">Resolved &lt;network&gt;.network.json</label>
+          <textarea id="val-network" class="code-input" spellcheck="false"></textarea>
+
+          <label class="field-label" for="val-links">links.json (optional)</label>
+          <textarea id="val-links" class="code-input" style="min-height:85px" spellcheck="false"></textarea>
+
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn btn-primary" id="run-validate-btn" type="button">Validate Against MVP 0.3</button>
+            <button class="btn" id="send-to-topology-btn" type="button">Visualize in Topology Inspector</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Compliance Report &amp; Badge</h2>
+          <div class="score-header" id="validator-score-header">
+            <div>
+              <div class="muted">Compliance Score</div>
+              <div class="score-number" id="val-score">--/100</div>
+            </div>
+            <div id="val-badge-preview"></div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:12px">
+            <button class="btn btn-sm" id="copy-badge-btn" type="button">Copy SVG Badge</button>
+            <button class="btn btn-sm" id="download-report-btn" type="button">Download JSON Report</button>
+          </div>
+
+          <div id="val-graph-summary" class="preview-box">Run validator to inspect graph metrics.</div>
+
+          <h3>Spec Audit Findings</h3>
+          <div style="max-height:430px;overflow-y:auto">
+            <table class="mini-table">
+              <thead>
+                <tr><th>Severity</th><th>Spec</th><th>Code &amp; Path</th><th>Message</th></tr>
+              </thead>
+              <tbody id="val-findings-tbody">
+                <tr><td colspan="4" class="muted">Click "Validate Against MVP 0.3" to inspect compliance.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TOPOLOGY INSPECTOR -->
+    <section id="tab-topology" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <h2>
+          Interactive Agentic Web Topology &amp; Trust Boundary Graph
+          <span class="btn-row">
+            <button class="btn btn-sm" id="topo-load-full-btn" type="button">Load Full 3-Site AgenticMesh</button>
+            <button class="btn btn-sm" id="topo-download-svg-btn" type="button">Download SVG</button>
+          </span>
+        </h2>
+        <p class="muted">Click any node below to inspect its invocation schema, tools, <code>sly_data</code> allow rules, peer manifest URL, and MVP Profile 0.3 role.</p>
+
+        <div class="topology-canvas" id="topology-canvas"></div>
+
+        <div class="node-drawer" id="node-drawer">
+          <strong>Node Inspector:</strong> Click any agent, local site action, peer site, or MCP server node in the diagram above.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BYOK & MVP §6 SELF-TEST -->
+    <section id="tab-interop" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>BYOK Inference Router Settings <span class="badge badge-pass">Host Pays $0</span></h2>
+          <p class="muted">Conforms to MVP Profile 0.3 Tenet 3 (Pluggable Inference). API keys stay strictly in browser memory (or optional <code>sessionStorage</code>) and are sent ONLY to your selected LLM router — never to peer sites.</p>
+
+          <label class="field-label" for="byok-provider">Inference Provider</label>
+          <select id="byok-provider"></select>
+
+          <label class="field-label" for="byok-base-url">OpenAI-Compatible Router Base URL</label>
+          <input type="url" id="byok-base-url">
+
+          <label class="field-label" for="byok-model">Model ID</label>
+          <input type="text" id="byok-model">
+
+          <label class="field-label" for="byok-api-key">API Key (kept in browser only)</label>
+          <input type="password" id="byok-api-key" placeholder="Leave empty for Offline Simulation or local Ollama">
+
+          <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:0.82rem;cursor:pointer">
+            <input type="checkbox" id="byok-persist-session">
+            Persist key in tab-scoped <code>sessionStorage</code> (cleared when tab closes)
+          </label>
+
+          <div id="byok-cors-note" class="preview-box" style="margin-top:10px"></div>
+
+          <div class="btn-row" style="margin-top:10px">
+            <button class="btn btn-primary" id="save-byok-btn" type="button">Save Router Settings</button>
+            <button class="btn btn-danger" id="wipe-byok-btn" type="button">Wipe Key &amp; Reset Consent</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>MVP Section 6 Interoperability Self-Test</h2>
+          <p class="muted">Runs all 7 official checks from <code>docs/worldwide_agentic_web_mvp_spec.md</code> Section 6 live inside your browser: two-agent manifest, local site action confirmation, peer loading with consent, BYOK isolation proof, <code>sly_data</code> deny-by-default boundary, and fail-closed cycle/budget/origin rejection.</p>
+
+          <button class="btn btn-primary" id="run-mvp6-btn" type="button" style="margin-bottom:12px">Run All 7 MVP §6 Checks Now</button>
+
+          <table class="mini-table">
+            <thead>
+              <tr><th>Check</th><th>Requirement</th><th>Status</th><th>Evidence</th></tr>
+            </thead>
+            <tbody id="mvp6-tbody">
+              <tr><td colspan="4" class="muted">Click "Run All 7 MVP §6 Checks Now" to verify compliance live.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>AgenticMesh</strong> · Built for the Open Agentic Web Challenge · Strict compliance with Worldwide Agentic Web MVP Profile 0.3 · Zero external CDNs · MIT License · CLI: <code>npx agentic-mesh validate &lt;manifest-or-url&gt;</code>
+  </footer>
+
+  <script type="module" src="./js/app.mjs"></script>
+</body>
+</html>

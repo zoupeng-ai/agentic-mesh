@@ -1,0 +1,68 @@
+{
+  "brand": "AgenticMesh License Auditor Peer",
+  "networks": [
+    {
+      "name": "license_auditor",
+      "front_man": "license_auditor_front",
+      "hocon": "./license_auditor.network.json",
+      "description": "Peer open agentic network that audits dependency SPDX licenses for MIT/Apache-2.0 compatibility, copyleft obligations, and attribution hygiene.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "peer-network",
+        "spdx-license"
+      ],
+      "sample_queries": [
+        "Audit MIT, Apache-2.0, and GPL-3.0-only packages for compatibility with an MIT-licensed target release.",
+        "Which dependencies require NOTICE file attribution before publishing?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Leaf peer network: executes locally inside the caller's browser using the caller's active LLM router and never contacts third-party origins."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "license_auditor",
+    "front_man": "license_auditor_front",
+    "available": false,
+    "reason": "Static peer network bundle designed for browser-local loading by caller sites."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "license_auditor",
+        "front_man": "license_auditor_front",
+        "aliases": [
+          "license_auditor",
+          "license_auditor_front"
+        ],
+        "url": "license_auditor"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}

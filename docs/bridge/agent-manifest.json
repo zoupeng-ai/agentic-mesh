@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "release_coordinator"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

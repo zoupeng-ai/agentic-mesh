@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "security_advisory",
+      "front_man": "security_advisory_front",
+      "aliases": [
+        "security_advisory",
+        "security_advisory_front"
+      ],
+      "url": "security_advisory"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

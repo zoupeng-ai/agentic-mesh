@@ -1,0 +1,30 @@
+{
+  "name": "AgenticMesh Release Coordinator",
+  "description": "Open Agentic Web MVP 0.3 compliant multi-agent release readiness network with browser-native BYOK runtime and spec validator.",
+  "url": "https://zoupeng-ai.github.io/agentic-mesh/",
+  "version": "1.0.0",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": true
+  },
+  "defaultInputModes": [
+    "text"
+  ],
+  "defaultOutputModes": [
+    "text",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "release_readiness_audit",
+      "name": "Release Readiness Audit",
+      "description": "Coordinates local dependency analysis with peer License Auditor and Security Advisory Open Agentic Web networks."
+    },
+    {
+      "id": "open_agentic_web_validator",
+      "name": "Open Agentic Web Spec Validator",
+      "description": "Validates agent-manifest.json, resolved Neuro SAN network JSON, and links.json against Worldwide Agentic Web MVP Profile 0.3."
+    }
+  ]
+}

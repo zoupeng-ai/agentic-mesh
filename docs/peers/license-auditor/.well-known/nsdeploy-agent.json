@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "license_auditor",
+  "front_man": "license_auditor_front",
+  "available": false,
+  "reason": "Static peer network bundle designed for browser-local loading by caller sites."
+}

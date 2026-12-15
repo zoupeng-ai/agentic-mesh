@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "release_coordinator",
+      "front_man": "release_coordinator_front",
+      "aliases": [
+        "release_coordinator",
+        "release_coordinator_front"
+      ],
+      "url": "release_coordinator"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

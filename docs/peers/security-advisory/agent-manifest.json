@@ -1,0 +1,70 @@
+{
+  "brand": "AgenticMesh Security Advisory Peer",
+  "networks": [
+    {
+      "name": "security_advisory",
+      "front_man": "security_advisory_front",
+      "hocon": "./security_advisory.network.json",
+      "description": "Peer open agentic network that triages dependency CVEs, CVSS severity scores, and typosquatting supply-chain advisories.",
+      "tags": [
+        "agentified-website",
+        "open-agentic-web",
+        "peer-network",
+        "security-advisory"
+      ],
+      "sample_queries": [
+        "Check lodash@4.17.20 and express-jwt@5.3.1 for known critical or high CVEs.",
+        "Detect potential npm typosquatting packages in a dependency list."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://osv.agentic-mesh.example"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Leaf security advisory peer; optional MCP advisory queries require explicit per-hop visitor consent and fail closed if unreachable."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "security_advisory",
+    "front_man": "security_advisory_front",
+    "available": false,
+    "reason": "Static peer network bundle designed for browser-local loading by caller sites."
+  },
+  "theme": {
+    "primary": "#dc2626"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "security_advisory",
+        "front_man": "security_advisory_front",
+        "aliases": [
+          "security_advisory",
+          "security_advisory_front"
+        ],
+        "url": "security_advisory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  }
+}
