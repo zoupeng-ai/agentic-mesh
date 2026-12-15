@@ -8,6 +8,13 @@ import {
   LLM_PROVIDERS,
   runMvp6InteropSelfTest,
 } from "./runtime.mjs";
+import {
+  CONTRACTLENS_PEER,
+  buildReleaseLegalSnippet,
+  createConsentGateState,
+  invokeContractLensBridge,
+  transitionConsentGate,
+} from "./federation-bridge.mjs";
 import { createSiteActionCatalog } from "./site-actions.mjs";
 import { buildTopologyModel, renderTopologySvg } from "./topology.mjs";
 import { validateBundle, validateRemoteUrl } from "./validator.mjs";
@@ -607,9 +614,95 @@ function wireNavigationAndControls() {
     handleSendTurn(msg);
   });
 
-  document.querySelectorAll("#sample-chips .chip").forEach((chip) => {
+  document.querySelectorAll("#sample-chips .chip[data-prompt]").forEach((chip) => {
     chip.addEventListener("click", () => handleSendTurn(chip.dataset.prompt));
   });
+
+  // Live Bidirectional Cross-Origin ActionBridge Federation -> ContractLens
+  const fedBtn = $("federate-contractlens-btn");
+  if (fedBtn) {
+    fedBtn.addEventListener("click", async () => {
+      const bundle = state.catalog.getActiveBundle();
+      const clauseText = buildReleaseLegalSnippet(bundle);
+      const params = { text: clauseText, lang: "en" };
+      const gate = createConsentGateState({
+        destinationOrigin: CONTRACTLENS_PEER.siteUrl,
+        peerName: CONTRACTLENS_PEER.name,
+        action: "audit_clause_text",
+        params,
+      });
+
+      appendChatMessage(
+        "user",
+        `Cross-Origin Legal Check via ContractLens for <code>${escapeHtml(bundle.project)}@${escapeHtml(bundle.version)}</code>`
+      );
+
+      const decision = await promptConsentInChat({
+        kind: "peer",
+        origin: CONTRACTLENS_PEER.siteUrl,
+        destination: "ContractLens Read-Only Action Bridge (audit_clause_text)",
+        purpose: "Invoke read-only clause risk audit on sibling Open Agentic Website ContractLens. Private sly_data and BYOK keys are NEVER transmitted.",
+        previewText: clauseText.slice(0, 140),
+      });
+
+      const approved = decision === "session" || decision?.approved === true;
+      const nextGate = transitionConsentGate(gate, approved ? "approve" : "decline");
+
+      if (nextGate.status !== "approved") {
+        state.runtime.emitTrace({
+          kind: "consent",
+          status: "denied",
+          actor: "user",
+          detail: "Declined cross-origin ActionBridge call to ContractLens (zero payload sent).",
+        });
+        renderTraceAndAudit();
+        appendChatMessage("agent", "Declined cross-origin legal check via ContractLens. Zero data left your browser.");
+        return;
+      }
+
+      state.runtime.emitTrace({
+        kind: "peer-fetch",
+        status: "running",
+        actor: "release_coordinator_front -> contractlens",
+        detail: `Invoking read-only ActionBridge action "audit_clause_text" at ${CONTRACTLENS_PEER.bridgeUrl} (sly_data: [], BYOK key: omitted).`,
+      });
+      renderTraceAndAudit();
+
+      try {
+        const res = await invokeContractLensBridge({
+          consentGate: nextGate,
+          action: "audit_clause_text",
+          params,
+        });
+        const audit = res.result || {};
+        const findings = Array.isArray(audit.findings) ? audit.findings : [];
+        const lines = [
+          `### Cross-Origin Legal Check via **ContractLens** (${res.transport})`,
+          `**Peer Origin:** \`${CONTRACTLENS_PEER.siteUrl}\` · **Action:** \`audit_clause_text\` · **Risk Score:** **${audit.riskScore ?? 0}/100** (${audit.riskLevel || "LOW"})`,
+          findings.length
+            ? findings.map((f) => `- [${String(f.severity || "med").toUpperCase()}] **${f.title}** (\`${f.id}\`)`).join("\n")
+            : "- No high-risk distribution/IP clauses flagged.",
+        ];
+        state.runtime.emitTrace({
+          kind: "peer-result",
+          status: "succeeded",
+          actor: "contractlens_bridge",
+          detail: `ContractLens (${res.transport}) returned riskScore=${audit.riskScore ?? 0}/100 (${findings.length} finding(s)). Merged into Release+Legal Readiness trace.`,
+        });
+        renderTraceAndAudit();
+        appendChatMessage("agent", formatMarkdownLite(lines.join("\n")));
+      } catch (err) {
+        state.runtime.emitTrace({
+          kind: "peer-result",
+          status: "failed",
+          actor: "contractlens_bridge",
+          detail: err.message,
+        });
+        renderTraceAndAudit();
+        appendChatMessage("agent", `<span class="badge badge-fail">BRIDGE ERROR</span> ${escapeHtml(err.message)}`);
+      }
+    });
+  }
 
   // Validator buttons
   document.querySelectorAll("button[data-fixture]").forEach((btn) => {

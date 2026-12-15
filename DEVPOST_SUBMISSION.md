@@ -7,11 +7,13 @@
 Zero-install multi-site Open Agentic Web release-audit mesh + browser BYOK runtime + community MVP 0.3 spec validator & topology inspector.
 
 ## Links
+- **Official Open Agentic Web Directory Listing (MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/237 (merged into `docs/agentic_websites.md` alongside sibling peer **ContractLens** PR https://github.com/cognizant-ai-labs/agentic-web/pull/238)
 - **Live Demo (GitHub Pages):** `https://zoupeng-ai.github.io/agentic-mesh/`
 - **GitHub Repository:** `https://github.com/zoupeng-ai/agentic-mesh`
 - **Root Agent Manifest:** `https://zoupeng-ai.github.io/agentic-mesh/agent-manifest.json`
 - **Peer #1 (License Auditor):** `https://zoupeng-ai.github.io/agentic-mesh/peers/license-auditor/agent-manifest.json`
 - **Peer #2 (Security Advisory):** `https://zoupeng-ai.github.io/agentic-mesh/peers/security-advisory/agent-manifest.json`
+- **Federated Cross-Origin Peer (ContractLens — Live Bidirectional ActionBridge):** `https://zoupeng-ai.github.io/contractlens/`
 
 ---
 
@@ -51,8 +53,9 @@ AgenticMesh is a zero-install, zero-backend, zero-CDN static web application (pl
 - **Demonstrating Real Security Invariants Visually:** Ensuring visitors can see—not just read about—`sly_data` field stripping, zero-request consent declines, and audited `authHeaderSent: false` peer fetches in real time.
 
 ## Accomplishments That We're Proud Of
-- **100/100 MVP Profile 0.3 Compliance** across all 3 published agentic websites, independently verified with zero errors against upstream `cognizant-ai-labs/agentic-web` `validation.gen.mjs`.
-- **19/19 Passing Automated Tests** covering all 7 official MVP §6 interoperability checks, validator edge cases (cycles, SSRF, secret leaks, malformed MCP), BYOK router isolation, and CLI exit codes.
+- **Officially Merged in Cognizant AI Labs Open Agentic Web Directory (`cognizant-ai-labs/agentic-web#237`):** Independently reviewed and merged into `docs/agentic_websites.md`, passing upstream `validation.gen.mjs` (`0` errors) and `check_partner.mjs` (`OK`).
+- **True Live Bidirectional Cross-Origin Federation (`AgenticMesh` ↔ `ContractLens`):** Click **"Cross-Origin Legal Check via ContractLens"** inside AgenticMesh to trigger an explicit Visitor Consent Card and invoke ContractLens's read-only `ActionBridge` (`audit_clause_text`), or click **"Cross-Origin Peer Spec Check via AgenticMesh"** inside ContractLens to run AgenticMesh's live `validate_manifest_spec` over `postMessage` — zero silent egress, strict origin allowlists, and `sly_data: []` isolation.
+- **22/22 Passing Automated Tests** covering all 7 official MVP §6 interoperability checks, bidirectional ActionBridge consent/origin/envelope security, validator edge cases, BYOK router isolation, and CLI exit codes.
 - **Reusable Community Utility:** Any participant in the Open Agentic Web Challenge can immediately validate their own project's manifest/network JSON and generate a compliance badge + topology diagram in their browser or CI.
 
 ## What's Next for AgenticMesh

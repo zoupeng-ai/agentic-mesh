@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src 'self'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-src 'self' https://zoupeng-ai.github.io; object-src 'none'; base-uri 'self';">
   <title>AgenticMesh — Open Agentic Web MVP 0.3 Network, Runtime &amp; Spec Validator</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css">
@@ -99,6 +99,7 @@
             <button class="chip" type="button" data-prompt="Run a full release readiness audit and approve/record the final release decision.">Audit + Record Decision</button>
             <button class="chip" type="button" data-prompt="Check whether any dependencies introduce copyleft license risks via the License Auditor peer.">License Peer Only</button>
             <button class="chip" type="button" data-prompt="Triage critical CVEs and supply-chain typosquatting risks via the Security Advisory peer.">Security Peer + MCP</button>
+            <button class="chip" id="federate-contractlens-btn" type="button" style="border-color:#0ea5e9;color:#38bdf8;font-weight:700">Cross-Origin Legal Check via ContractLens</button>
           </div>
 
           <div class="chat-feed" id="chat-feed" aria-live="polite">
