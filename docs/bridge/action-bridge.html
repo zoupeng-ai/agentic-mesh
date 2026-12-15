@@ -1,24 +1,10 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>AgenticMesh Action Bridge</title>
-</head>
-<body>
-  <script type="module">
-    // Minimal static origin-validated action bridge stub conforming to MVP Profile 0.3 Section 3.4.
-    // Shares no write/irreversible actions across origins by default (fail-closed).
-    window.addEventListener("message", (event) => {
-      if (!event.data || event.data.type !== "nsdeploy-action-ping") return;
-      event.source?.postMessage(
-        {
-          type: "nsdeploy-action-pong",
-          network: "release_coordinator",
-          sharedActions: [],
-        },
-        event.origin
-      );
-    });
-  </script>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex">
+    <title>AgenticMesh Action Bridge</title>
+    <script type="module" src="../js/action-bridge.mjs"></script>
+  </head>
+  <body></body>
 </html>
