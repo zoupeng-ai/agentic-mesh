@@ -34,6 +34,7 @@
     "test": "node --test test/*.test.mjs",
     "validate": "node src/cli.mjs validate docs/agent-manifest.json",
     "validate:peers": "node src/cli.mjs validate docs/peers/license-auditor/agent-manifest.json && node src/cli.mjs validate docs/peers/security-advisory/agent-manifest.json",
+    "judge:verify": "node scripts/judge-verify.mjs",
     "serve": "node src/serve.mjs"
   }
 }

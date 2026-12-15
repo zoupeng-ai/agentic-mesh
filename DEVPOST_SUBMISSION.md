@@ -7,7 +7,9 @@
 Zero-install multi-site Open Agentic Web release-audit mesh + browser BYOK runtime + community MVP 0.3 spec validator & topology inspector.
 
 ## Links
-- **Official Open Agentic Web Directory Listing (MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/237 (merged into `docs/agentic_websites.md` alongside sibling peer **ContractLens** PR https://github.com/cognizant-ai-labs/agentic-web/pull/238)
+- **Official Open Agentic Web Directory Listing (TRIPLE-MERGED):** https://github.com/cognizant-ai-labs/agentic-web/pull/237 (MERGED into `docs/agentic_websites.md` alongside federated peers **ContractLens** PR https://github.com/cognizant-ai-labs/agentic-web/pull/238 and **FlightRights** PR https://github.com/cognizant-ai-labs/agentic-web/pull/239, approved & merged by `ofrancon` on `2026-12-16`, merge commit `6b341e3499ef17f37aac5b4e4e17bab3042df972`)
+- **Architecture Diagram (Zero-External-Asset SVG):** `docs/architecture.svg` (`https://zoupeng-ai.github.io/agentic-mesh/architecture.svg`)
+- **1-Command Judge Verification:** `npm run judge:verify`
 - **Live Demo (GitHub Pages):** `https://zoupeng-ai.github.io/agentic-mesh/`
 - **GitHub Repository:** `https://github.com/zoupeng-ai/agentic-mesh`
 - **Root Agent Manifest:** `https://zoupeng-ai.github.io/agentic-mesh/agent-manifest.json`
@@ -53,7 +55,13 @@ AgenticMesh is a zero-install, zero-backend, zero-CDN static web application (pl
 - **Demonstrating Real Security Invariants Visually:** Ensuring visitors can see—not just read about—`sly_data` field stripping, zero-request consent declines, and audited `authHeaderSent: false` peer fetches in real time.
 
 ## Accomplishments That We're Proud Of
-- **Officially Merged in Cognizant AI Labs Open Agentic Web Directory (`cognizant-ai-labs/agentic-web#237`):** Independently reviewed and merged into `docs/agentic_websites.md`, passing upstream `validation.gen.mjs` (`0` errors) and `check_partner.mjs` (`OK`).
+- **Officially Merged in Cognizant AI Labs Open Agentic Web Directory (Triple-Merged Triad `#237` / `#238` / `#239`):**
+  | Peer Site | Official Directory PR | Status | Merge Evidence |
+  | :--- | :--- | :---: | :--- |
+  | **AgenticMesh** | `cognizant-ai-labs/agentic-web#237` | **MERGED** | Listed in `docs/agentic_websites.md` (`validation.gen.mjs` 0 errors) |
+  | **ContractLens** | `cognizant-ai-labs/agentic-web#238` | **MERGED** | Listed in `docs/agentic_websites.md` (`check_partner.mjs` OK) |
+  | **FlightRights** | `cognizant-ai-labs/agentic-web#239` | **MERGED** | Approved & merged by `ofrancon` (`2026-12-16`, commit `6b341e3499ef17f37aac5b4e4e17bab3042df972`) |
+- **1-Command Judge Verification (`npm run judge:verify`):** Runs full automated unit/federation tests, MVP Profile 0.3 manifest & peer validators, `.nojekyll` / `.well-known/*` / `docs/architecture.svg` integrity checks, and zero-CDN / zero-workflow hygiene audits.
 - **True Live Bidirectional Cross-Origin Federation (`AgenticMesh` ↔ `ContractLens`):** Click **"Cross-Origin Legal Check via ContractLens"** inside AgenticMesh to trigger an explicit Visitor Consent Card and invoke ContractLens's read-only `ActionBridge` (`audit_clause_text`), or click **"Cross-Origin Peer Spec Check via AgenticMesh"** inside ContractLens to run AgenticMesh's live `validate_manifest_spec` over `postMessage` — zero silent egress, strict origin allowlists, and `sly_data: []` isolation.
 - **22/22 Passing Automated Tests** covering all 7 official MVP §6 interoperability checks, bidirectional ActionBridge consent/origin/envelope security, validator edge cases, BYOK router isolation, and CLI exit codes.
 - **Reusable Community Utility:** Any participant in the Open Agentic Web Challenge can immediately validate their own project's manifest/network JSON and generate a compliance badge + topology diagram in their browser or CI.

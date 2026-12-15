@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="AgenticMesh Open Agentic Web MVP Profile 0.3 Architecture">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1020" />
+      <stop offset="100%" stop-color="#141e38" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="500" rx="16" fill="url(#bg)" />
+  <rect x="16" y="16" width="928" height="468" rx="12" fill="none" stroke="#26355a" stroke-width="1.5" />
+
+  <text x="40" y="54" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800">AgenticMesh — Open Agentic Web MVP Profile 0.3 Architecture</text>
+  <text x="40" y="76" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="12">Official Directory PR #237 (MERGED) · Triple-Merged Triad (#237 / #238 / #239) · Zero Backend · Zero CDN</text>
+
+  <!-- Discovery Layer -->
+  <rect x="40" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="58" y="126" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="13" font-weight="700">1. OAW 0.3 Discovery</text>
+  <text x="58" y="150" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /.well-known/agent-card.json</text>
+  <text x="58" y="170" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /.well-known/nsdeploy.json</text>
+  <text x="58" y="190" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /agent-manifest.json</text>
+  <text x="58" y="210" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11.5">• /release_coordinator.network.json</text>
+  <text x="58" y="230" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">• /links.json (peer_policy: closed)</text>
+
+  <!-- Browser Runtime -->
+  <rect x="350" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#818cf8" stroke-width="1.5" />
+  <text x="368" y="126" fill="#a5b4fc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">2. Zero-Key Local Runtime</text>
+  <text x="368" y="150" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Release Coordinator Front Agent</text>
+  <text x="368" y="170" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Deterministic Offline Simulation</text>
+  <text x="368" y="190" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Optional BYOK (sessionStorage only)</text>
+  <text x="368" y="210" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">• authHeaderSent: false to peers</text>
+  <text x="368" y="230" fill="#86efac" font-family="ui-monospace, monospace" font-size="11">• sly_data deny-by-default filter</text>
+
+  <!-- Spec Validator Studio -->
+  <rect x="660" y="100" width="260" height="150" rx="12" fill="#101a33" stroke="#22c55e" stroke-width="1.5" />
+  <text x="678" y="126" fill="#4ade80" font-family="ui-monospace, monospace" font-size="13" font-weight="700">3. Validator &amp; Topology</text>
+  <text x="678" y="150" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• MVP Profile 0.3 §2–§6 Auditor</text>
+  <text x="678" y="170" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Cycle, SSRF &amp; Leak Detection</text>
+  <text x="678" y="190" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12">• Interactive Trust-Boundary SVG</text>
+  <text x="678" y="210" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• CLI: agentic-mesh validate</text>
+  <text x="678" y="230" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="11">• ActionBridge: validate_manifest_spec</text>
+
+  <!-- Consent Boundary -->
+  <rect x="40" y="286" width="880" height="58" rx="10" fill="#172546" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="480" y="311" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, monospace" font-size="13" font-weight="700">EXPLICIT VISITOR CONSENT CARD &amp; TRUST BOUNDARY (ZERO SILENT EGRESS)</text>
+  <text x="480" y="331" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Displays target origin, action name &amp; ≤140-char sanitized preview · Strictly read-only postMessage ActionBridge · Allowlisted origins only</text>
+
+  <!-- Federated Peers -->
+  <rect x="40" y="374" width="270" height="86" rx="12" fill="#0f1c2e" stroke="#38bdf8" stroke-width="1.5" />
+  <text x="58" y="400" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">Local Specialist Peers</text>
+  <text x="58" y="422" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• peers/license-auditor (SPDX)</text>
+  <text x="58" y="442" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• peers/security-advisory (CVE)</text>
+
+  <rect x="345" y="374" width="270" height="86" rx="12" fill="#0f1c2e" stroke="#22c55e" stroke-width="1.5" />
+  <text x="363" y="400" fill="#86efac" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">ContractLens Peer (PR #238)</text>
+  <text x="363" y="422" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• Bidirectional ActionBridge</text>
+  <text x="363" y="442" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• audit_clause_text (read-only)</text>
+
+  <rect x="650" y="374" width="270" height="86" rx="12" fill="#0f1c2e" stroke="#a78bfa" stroke-width="1.5" />
+  <text x="668" y="400" fill="#c4b5fd" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">FlightRights Peer (PR #239)</text>
+  <text x="668" y="422" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• Triad Passenger Rights Site</text>
+  <text x="668" y="442" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="11">• Merged by ofrancon (2026-12-16)</text>
+
+  <!-- Arrows -->
+  <line x1="300" y1="175" x2="346" y2="175" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="610" y1="175" x2="656" y2="175" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="480" y1="250" x2="480" y2="282" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="175" y1="344" x2="175" y2="370" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="480" y1="344" x2="480" y2="370" stroke="#22c55e" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="785" y1="344" x2="785" y2="370" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+</svg>
