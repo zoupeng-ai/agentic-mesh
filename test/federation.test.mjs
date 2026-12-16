@@ -147,3 +147,144 @@ test("Consent-gate state machine enforces explicit approval and validates peer r
     true
   );
 });
+
+import { registerActions as registerRootBridgeActions } from "../docs/bridge/bridge-actions.js";
+import {
+  invokeSiteAction as invokeLicenseSiteAction,
+  registerActions as registerLicenseSiteActions,
+} from "../docs/peers/license-auditor/site-actions.js";
+import { registerActions as registerLicenseBridgeActions } from "../docs/peers/license-auditor/bridge/bridge-actions.js";
+import {
+  invokeSiteAction as invokeSecuritySiteAction,
+  registerActions as registerSecuritySiteActions,
+} from "../docs/peers/security-advisory/site-actions.js";
+import { registerActions as registerSecurityBridgeActions } from "../docs/peers/security-advisory/bridge/bridge-actions.js";
+
+function collectRegisteredActions(registerFn) {
+  const registered = [];
+  registerFn({ register: (def) => registered.push(def) });
+  return registered;
+}
+
+test("Root bridge/bridge-actions.js exposes public read-only actions with wildcard callerOrigins and never exposes writes", async () => {
+  const defs = collectRegisteredActions(registerRootBridgeActions);
+  assert.deepEqual(
+    defs.map((d) => d.name),
+    ["get_release_bundle", "analyze_dependencies", "get_compliance_summary", "validate_manifest_spec"]
+  );
+  for (const def of defs) {
+    assert.equal(def.effect, "read");
+    assert.equal(def.availability, "bridge");
+    assert.deepEqual(def.callerOrigins, ["*"]);
+  }
+  assert.equal(defs.some((d) => d.name === "record_release_decision"), false);
+
+  const bundleRes = await defs[0].execute({ preset: "clean-mit" });
+  assert.equal(bundleRes.ok, true);
+  assert.equal(bundleRes.bundle.targetLicense, "MIT");
+
+  const depsRes = await defs[1].execute({ preset: "copyleft-cve" });
+  assert.equal(depsRes.ok, true);
+  assert.equal(depsRes.licenseCounts["GPL-3.0-only"], 1);
+
+  const summaryRes = defs[2].execute();
+  assert.equal(summaryRes.complianceScore, 100);
+
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "docs/agent-manifest.json"), "utf8"));
+  const network = JSON.parse(await readFile(path.join(ROOT, "docs/release_coordinator.network.json"), "utf8"));
+  const valRes = defs[3].execute({ manifest, network });
+  assert.equal(valRes.ok, true);
+  assert.equal(valRes.valid, true);
+  assert.equal(valRes.score, 100);
+});
+
+test("License Auditor peer exposes executable site actions and public read-only bridge actions", () => {
+  const siteDefs = collectRegisteredActions(registerLicenseSiteActions);
+  const bridgeDefs = collectRegisteredActions(registerLicenseBridgeActions);
+  assert.equal(siteDefs.length, 3);
+  assert.equal(bridgeDefs.length, 3);
+  for (const def of bridgeDefs) {
+    assert.equal(def.effect, "read");
+    assert.equal(def.availability, "bridge");
+    assert.deepEqual(def.callerOrigins, ["*"]);
+  }
+
+  const policies = invokeLicenseSiteAction("list_spdx_policies");
+  assert.equal(policies.ok, true);
+  assert.ok(policies.strongCopyleft.includes("GPL-3.0-only"));
+
+  const failAudit = invokeLicenseSiteAction("audit_license_compatibility", {
+    targetLicense: "MIT",
+    dependencies: [
+      { name: "zod", version: "3.24.2", license: "MIT" },
+      { name: "fast-pdf-render", version: "3.2.0", license: "GPL-3.0-only" },
+    ],
+  });
+  assert.equal(failAudit.ok, true);
+  assert.equal(failAudit.verdict, "FAIL");
+  assert.equal(failAudit.issues.length, 1);
+
+  const attr = invokeLicenseSiteAction("summarize_attribution_obligations", {
+    targetLicense: "MIT",
+    dependencies: [
+      { name: "apache-arrow", version: "18.0.0", license: "Apache-2.0" },
+      { name: "zod", version: "3.24.2", license: "MIT" },
+    ],
+  });
+  assert.equal(attr.ok, true);
+  assert.equal(attr.verdict, "PASS");
+  assert.deepEqual(attr.noticeFilesRequired, ["apache-arrow@18.0.0"]);
+  assert.throws(() => invokeLicenseSiteAction("delete_license_file", {}), /not permitted/i);
+});
+
+test("Security Advisory peer exposes executable site actions and public read-only bridge actions", () => {
+  const siteDefs = collectRegisteredActions(registerSecuritySiteActions);
+  const bridgeDefs = collectRegisteredActions(registerSecurityBridgeActions);
+  assert.equal(siteDefs.length, 3);
+  assert.equal(bridgeDefs.length, 3);
+  for (const def of bridgeDefs) {
+    assert.equal(def.effect, "read");
+    assert.equal(def.availability, "bridge");
+    assert.deepEqual(def.callerOrigins, ["*"]);
+  }
+
+  const catalog = invokeSecuritySiteAction("lookup_public_advisories", {});
+  assert.equal(catalog.ok, true);
+  assert.ok(catalog.advisoryCount >= 2);
+
+  const scan = invokeSecuritySiteAction("lookup_public_advisories", {
+    dependencies: [{ name: "lodash", version: "4.17.20" }],
+  });
+  assert.equal(scan.verdict, "FAIL");
+  assert.equal(scan.advisories[0].cve, "CVE-2021-23337");
+
+  const typo = invokeSecuritySiteAction("check_typosquat_indicators", {
+    packages: ["crossenv", "lodassh", "zod"],
+  });
+  assert.equal(typo.verdict, "FAIL");
+  assert.equal(typo.typosquats.length, 2);
+
+  const posture = invokeSecuritySiteAction("summarize_security_posture", {
+    dependencies: [
+      { name: "express-jwt", version: "5.3.1" },
+      { name: "coloors", version: "1.4.0" },
+    ],
+  });
+  assert.equal(posture.ok, true);
+  assert.equal(posture.verdict, "FAIL");
+  assert.equal(posture.remediations.length, 2);
+  assert.throws(() => invokeSecuritySiteAction("patch_repo", {}), /not permitted/i);
+});
+
+test("All three AgenticMesh networks declare explicit honest limits in grounding_rules", async () => {
+  for (const rel of [
+    "docs/release_coordinator.network.json",
+    "docs/peers/license-auditor/license_auditor.network.json",
+    "docs/peers/security-advisory/security_advisory.network.json",
+  ]) {
+    const net = JSON.parse(await readFile(path.join(ROOT, rel), "utf8"));
+    const rules = net.commondefs?.replacement_strings?.grounding_rules ?? "";
+    assert.match(rules, /\bcannot\b/i, `${rel} missing honest limits 'cannot' statement`);
+    assert.match(rules, /\bdoes not\b/i, `${rel} missing honest limits 'does not' statement`);
+  }
+});

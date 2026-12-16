@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "license_auditor"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

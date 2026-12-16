@@ -66,5 +66,15 @@
     "direct_byok": true,
     "direct_mcp_requires_cors": true,
     "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "lookup_public_advisories",
+      "check_typosquat_indicators",
+      "summarize_security_posture"
+    ]
   }
 }

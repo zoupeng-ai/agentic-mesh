@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "security_advisory"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
