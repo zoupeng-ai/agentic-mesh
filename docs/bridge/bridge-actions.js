@@ -137,7 +137,7 @@ class BridgeActions {
   static validateManifestSpecAction() {
     return {
       name: "validate_manifest_spec",
-      description: "Validate caller-supplied public Open Agentic Web manifest, network, and links JSON against MVP Profile 0.3 rules. Pure read-only check that changes nothing.",
+      description: "Validate caller-supplied public Open Agentic Web manifest, network, and links JSON strings against MVP Profile 0.3 rules. Pure read-only check that changes nothing.",
       effect: "read",
       availability: "bridge",
       callerOrigins: BridgeActions.EVERY_SITE,
@@ -145,20 +145,24 @@ class BridgeActions {
         type: "object",
         additionalProperties: false,
         properties: {
-          manifest: {
-            type: "object",
-            description: "Parsed agent-manifest.json object to validate.",
+          manifestJson: {
+            type: "string",
+            maxLength: 65536,
+            description: "JSON-serialized agent-manifest.json string to validate.",
           },
-          network: {
-            type: "object",
-            description: "Parsed *.network.json object to validate.",
+          networkJson: {
+            type: "string",
+            maxLength: 65536,
+            description: "JSON-serialized *.network.json string to validate.",
           },
-          links: {
-            type: "object",
-            description: "Optional parsed links.json object to validate.",
+          linksJson: {
+            type: "string",
+            maxLength: 65536,
+            description: "Optional JSON-serialized links.json string to validate.",
           },
           baseUrl: {
             type: "string",
+            maxLength: 2048,
             description: "Optional HTTPS base URL for relative link resolution.",
           },
         },
@@ -167,17 +171,40 @@ class BridgeActions {
     };
   }
 
+  static parseOptionalJson(raw, label) {
+    if (raw && typeof raw === "object") return { ok: true, value: raw };
+    if (typeof raw === "string" && raw.trim()) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          return { ok: true, value: parsed };
+        }
+        return { ok: false, reason: `${label} must be a JSON object.` };
+      } catch (err) {
+        return { ok: false, reason: `Invalid ${label} JSON: ${err.message}` };
+      }
+    }
+    return { ok: true, value: null };
+  }
+
   static validateManifestSpec(args = {}) {
-    const manifest = args.manifest && typeof args.manifest === "object" ? args.manifest : null;
-    const network = args.network && typeof args.network === "object" ? args.network : null;
-    const links = args.links && typeof args.links === "object" ? args.links : null;
+    const manifestParsed = BridgeActions.parseOptionalJson(args.manifestJson ?? args.manifest, "manifest");
+    if (!manifestParsed.ok) return { ok: false, reason: manifestParsed.reason };
+    const networkParsed = BridgeActions.parseOptionalJson(args.networkJson ?? args.network, "network");
+    if (!networkParsed.ok) return { ok: false, reason: networkParsed.reason };
+    const linksParsed = BridgeActions.parseOptionalJson(args.linksJson ?? args.links, "links");
+    if (!linksParsed.ok) return { ok: false, reason: linksParsed.reason };
+
+    const manifest = manifestParsed.value;
+    const network = networkParsed.value;
+    const links = linksParsed.value;
     const baseUrl = typeof args.baseUrl === "string" && args.baseUrl
       ? args.baseUrl
       : "https://zoupeng-ai.github.io/agentic-mesh";
     if (!manifest && !network) {
       return {
         ok: false,
-        reason: "Provide manifest and/or network JSON to validate.",
+        reason: "Provide manifestJson and/or networkJson to validate.",
       };
     }
     const report = validateBundle({ manifest, network, links, baseUrl });

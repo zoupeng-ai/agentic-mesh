@@ -288,3 +288,168 @@ test("All three AgenticMesh networks declare explicit honest limits in grounding
     assert.match(rules, /\bdoes not\b/i, `${rel} missing honest limits 'does not' statement`);
   }
 });
+
+test("All three endpoints serve standard action-bridge.html + runtime/action-bridge.js and complete nsdeploy-actions-v1 handshake", async () => {
+  const { registerHooks } = await import("node:module");
+  const { pathToFileURL } = await import("node:url");
+  const { ActionRegistry } = await import("../docs/runtime/actions.js");
+  const { serveActionBridge } = await import("../docs/runtime/action-transport.js");
+
+  const endpoints = [
+    {
+      dir: "docs",
+      urlPrefix: "https://zoupeng-ai.github.io/agentic-mesh/",
+      expectedActions: ["get_release_bundle", "analyze_dependencies", "get_compliance_summary", "validate_manifest_spec"],
+      sampleCall: { name: "get_compliance_summary", args: {} },
+      checkResult: (val) => assert.equal(val.complianceScore, 100),
+    },
+    {
+      dir: "docs/peers/license-auditor",
+      urlPrefix: "https://zoupeng-ai.github.io/agentic-mesh/peers/license-auditor/",
+      expectedActions: ["list_spdx_policies", "audit_license_compatibility", "summarize_attribution_obligations"],
+      sampleCall: { name: "list_spdx_policies", args: {} },
+      checkResult: (val) => assert.equal(val.ok, true),
+    },
+    {
+      dir: "docs/peers/security-advisory",
+      urlPrefix: "https://zoupeng-ai.github.io/agentic-mesh/peers/security-advisory/",
+      expectedActions: ["lookup_public_advisories", "check_typosquat_indicators", "summarize_security_posture"],
+      sampleCall: { name: "lookup_public_advisories", args: {} },
+      checkResult: (val) => assert.equal(val.ok, true),
+    },
+  ];
+
+  const docsRoot = path.join(ROOT, "docs");
+  const baseOriginPrefix = "https://zoupeng-ai.github.io/agentic-mesh/";
+  const hooks =
+    typeof registerHooks === "function"
+      ? registerHooks({
+          resolve(specifier, context, nextResolve) {
+            if (specifier.startsWith(baseOriginPrefix)) {
+              const rel = specifier.slice(baseOriginPrefix.length);
+              return { url: pathToFileURL(path.join(docsRoot, rel)).href, shortCircuit: true };
+            }
+            return nextResolve(specifier, context);
+          },
+        })
+      : null;
+
+  try {
+    for (const ep of endpoints) {
+      const html = await readFile(path.join(ROOT, ep.dir, "bridge/action-bridge.html"), "utf8");
+      assert.match(html, /<script\s+type="module"\s+src="\.\.\/runtime\/action-bridge\.js"><\/script>/);
+
+      const bridgeEntry = await readFile(path.join(ROOT, ep.dir, "runtime/action-bridge.js"), "utf8");
+      assert.match(bridgeEntry, /serveActionBridge/);
+
+      const manifestRaw = await readFile(path.join(ROOT, ep.dir, "bridge/agent-manifest.json"), "utf8");
+      const manifest = JSON.parse(manifestRaw);
+
+      // Verify strict upstream ActionRegistry schema validation passes for every action
+      const mod = await import(pathToFileURL(path.join(ROOT, ep.dir, "bridge/bridge-actions.js")).href);
+      const registry = new ActionRegistry();
+      const scope = { base: `${ep.urlPrefix}bridge`, network: manifest.networks[0].name };
+      await mod.registerActions({ register: (def) => registry.register(scope, def) });
+      const registeredNames = [...registry.entries.values()].map((e) => e.name);
+      assert.deepEqual(registeredNames, ep.expectedActions);
+
+      // Verify real serveActionBridge() emits nsdeploy-actions-v1 ready, accepts connect, serves catalog & execute
+      const listeners = new Map();
+      const readyMessages = [];
+      const mockParent = {
+        postMessage(msg, targetOrigin) {
+          readyMessages.push({ msg, targetOrigin });
+        },
+      };
+      const mockWindow = {
+        opener: null,
+        parent: mockParent,
+        top: mockParent,
+        addEventListener(type, fn) {
+          if (!listeners.has(type)) listeners.set(type, []);
+          listeners.get(type).push(fn);
+        },
+        removeEventListener(type, fn) {
+          const list = listeners.get(type);
+          if (!list) return;
+          const idx = list.indexOf(fn);
+          if (idx >= 0) list.splice(idx, 1);
+        },
+      };
+
+      const prevWindow = globalThis.window;
+      const prevLocation = globalThis.location;
+      const prevFetch = globalThis.fetch;
+      const prevDocument = globalThis.document;
+      const channel = new MessageChannel();
+
+      try {
+        globalThis.window = mockWindow;
+        globalThis.location = new URL(`${ep.urlPrefix}bridge/action-bridge.html`);
+        globalThis.document = { body: { append() {}, textContent: "" } };
+        globalThis.fetch = async (url) => {
+          assert.equal(String(url), `${ep.urlPrefix}bridge/agent-manifest.json`);
+          const body = hooks ? manifestRaw : JSON.stringify({ networks: manifest.networks, actions: { version: 1 } });
+          return { ok: true, status: 200, json: async () => JSON.parse(body) };
+        };
+
+        await serveActionBridge();
+        assert.ok(readyMessages.length >= 1, `${ep.dir} must emit ready message immediately`);
+        assert.deepEqual(readyMessages[0].msg, { protocol: "nsdeploy-actions-v1", type: "ready" });
+        assert.equal(readyMessages[0].targetOrigin, "*");
+
+        // Simulate external caller connecting via MessageChannel
+        for (const fn of listeners.get("message") || []) {
+          fn({
+            source: mockParent,
+            origin: "https://rayo-caller.example",
+            data: { protocol: "nsdeploy-actions-v1", type: "connect" },
+            ports: [channel.port2],
+          });
+        }
+
+        const callBridge = (payload) =>
+          new Promise((resolve, reject) => {
+            const onMsg = ({ data }) => {
+              if (data?.id !== payload.id) return;
+              channel.port1.removeEventListener("message", onMsg);
+              resolve(data);
+            };
+            channel.port1.addEventListener("message", onMsg);
+            channel.port1.start();
+            channel.port1.postMessage(payload);
+            setTimeout(() => reject(new Error("bridge port timeout")), 2000).unref();
+          });
+
+        const catalogRes = await callBridge({ id: 1, type: "catalog" });
+        assert.equal(catalogRes.ok, true);
+        if (hooks) {
+          assert.deepEqual(
+            catalogRes.value.map((a) => a.name),
+            ep.expectedActions
+          );
+          const execRes = await callBridge({
+            id: 2,
+            type: "execute",
+            name: ep.sampleCall.name,
+            args: ep.sampleCall.args,
+            requestId: `req-${ep.dir}-1`,
+            slyData: {},
+          });
+          assert.equal(execRes.ok, true);
+          ep.checkResult(execRes.value);
+        }
+      } finally {
+        for (const fn of listeners.get("pagehide") || []) fn();
+        channel.port1.close();
+        channel.port2.close();
+        globalThis.window = prevWindow;
+        globalThis.location = prevLocation;
+        globalThis.fetch = prevFetch;
+        globalThis.document = prevDocument;
+      }
+    }
+  } finally {
+    hooks?.deregister();
+  }
+});
